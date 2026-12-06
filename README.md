@@ -23,6 +23,7 @@ In the group:
 | --- | --- | --- |
 | `/new` | organizer | set up the game (budget, start date) |
 | `/status` | everyone | game status |
+| `/games` | everyone | participants and their wish status |
 | `/join` | everyone | join the game |
 | `/leave` | participant | leave the game (before the draw) |
 | `/date YYYY-MM-DD` | organizer | change the start date |
@@ -30,12 +31,16 @@ In the group:
 | `/unblock @a @b` | organizer | unblock a pair |
 | `/pairs` | everyone | list of forbidden pairs |
 | `/draw` | organizer | manual draw (while the status is "awaiting start") |
+| `/reset` | organizer | delete the game (asks for confirmation) |
+| `/cancel` | everyone | cancel an in-progress action (`/new`, `/reset`) |
 
 Privately:
 
 | Command | Description |
 | --- | --- |
 | `/wish` | show and edit your wish |
+| `/mygames` | your groups with role, status and wish |
+| `/cancel` | cancel an in-progress input (wish, message draft) |
 | `/help` | list of commands |
 
 ## Running
