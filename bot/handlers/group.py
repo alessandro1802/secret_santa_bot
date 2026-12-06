@@ -31,6 +31,10 @@ class Reset(StatesGroup):
     confirm = State()
 
 
+class Draw(StatesGroup):
+    confirm = State()
+
+
 def _is_group(message: Message) -> bool:
     return message.chat.type in (ChatType.SUPERGROUP, ChatType.GROUP)
 
@@ -95,7 +99,7 @@ async def new_date(message: Message, state: FSMContext, db: Database) -> None:
 
 @router.message(Command("cancel"))
 async def cmd_cancel(message: Message, state: FSMContext) -> None:
-    if await state.get_state() in (NewGame.budget.state, NewGame.date.state, Reset.confirm.state):
+    if await state.get_state() in (NewGame.budget.state, NewGame.date.state, Reset.confirm.state, Draw.confirm.state):
         await state.clear()
         await message.answer(i18n.t("cancel"))
 
@@ -276,8 +280,14 @@ async def cmd_pairs(message: Message, db: Database) -> None:
     await message.answer(i18n.t("pairs_list", list="\n".join(lines)))
 
 
+@router.message(Draw.confirm, Command("draw"))
+async def cmd_draw_confirm(message: Message, db: Database, state: FSMContext) -> None:
+    await state.clear()
+    await run_draw(db, message.bot, message.chat.id)
+
+
 @router.message(Command("draw"))
-async def cmd_draw(message: Message, db: Database) -> None:
+async def cmd_draw(message: Message, db: Database, state: FSMContext) -> None:
     group = await db.get_group(message.chat.id)
     if group is None:
         await message.answer(i18n.t("group_not_ready"))
@@ -287,5 +297,13 @@ async def cmd_draw(message: Message, db: Database) -> None:
         return
     if group["status"] == "drawn":
         await message.answer(i18n.t("draw_already"))
+        return
+    participants = await db.get_participants(message.chat.id)
+    missing = [p for p in participants if not (p["wish"] or "").strip()]
+    ready = len(participants) - len(missing)
+    if missing and ready >= 3:
+        # Draw would exclude people; ask the organizer to confirm on purpose.
+        await state.set_state(Draw.confirm)
+        await message.answer(i18n.t("draw_confirm_ask", names=", ".join(p["name"] for p in missing)))
         return
     await run_draw(db, message.bot, message.chat.id)
