@@ -27,8 +27,13 @@ async def run_draw(database: Database, bot: Bot, group_id: int) -> bool:
     }
     ids = [p["tg_user_id"] for p in ready]
 
+    if len(participants) < 3:
+        await bot.send_message(group_id, i18n.t("draw_too_few", count=len(participants)))
+        return False
     if len(ids) < 3:
-        await bot.send_message(group_id, i18n.t("draw_too_few", count=len(ids)))
+        await bot.send_message(group_id, i18n.t(
+            "draw_too_few_wishes", ready=len(ids), total=len(participants)
+        ))
         return False
 
     order = draw_cycle(ids, blocked)
