@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from aiogram import F, Router
 from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramForbiddenError
@@ -14,6 +16,10 @@ from ..service import run_draw
 from ..utils import parse_date
 
 router = Router(name="group")
+
+# Budget is display-only: "amount + currency" (e.g. "100 UAH", "25 $", "100 zł").
+# Currency: 1-4 chars, must not start with a digit (covers $ € £ ₴, zł, UAH, USD).
+BUDGET_RE = re.compile(r"^(\d+(?:[.,]\d{1,2})?)\s+([^\s\d]\S{0,3})$")
 
 
 class NewGame(StatesGroup):
@@ -56,13 +62,11 @@ async def cmd_new(message: Message, db: Database, state: FSMContext) -> None:
 
 @router.message(NewGame.budget, F.text)
 async def new_budget(message: Message, state: FSMContext) -> None:
-    raw = message.text.strip().replace(" ", "").replace(",", ".")
-    try:
-        value = float(raw)
-    except ValueError:
+    match = BUDGET_RE.match(message.text.strip())
+    if match is None:
         await message.answer(i18n.t("budget_invalid"))
         return
-    budget = str(int(value)) if value.is_integer() else str(value)
+    budget = f"{match.group(1)} {match.group(2)}"
     await state.update_data(budget=budget)
     await state.set_state(NewGame.date)
     await message.answer(i18n.t("new_date_ask"))
