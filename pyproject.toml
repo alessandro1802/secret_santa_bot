@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "secret-santa"
+version = "0.1.0"
+description = "Secret Santa Telegram bot (Ukrainian)"
+authors = ["secret-santa <dev@local>"]
+readme = "README.md"
+packages = [{ include = "bot" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.16"
+aiogram = "^3.13"
+pydantic = "^2.14"
+aiosqlite = "^0.20"
+python-dotenv = "^1.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
