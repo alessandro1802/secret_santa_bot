@@ -63,8 +63,9 @@ Privately:
 
 ### Docker
 
+Build the image with the release tag and run:
 ```bash
-docker build -t secret-santa .
+docker build -t "secret-santa:$(git describe --tags --always --dirty)" .
 docker run --rm -it --env-file .env -v $(pwd)/data:/data secret-santa
 ```
 
